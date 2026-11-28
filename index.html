@@ -47,7 +47,7 @@ footer{padding:30px 0;color:var(--grau);font-size:14px}
 .logo{position:absolute;top:24px;right:24px;width:200px;z-index:1}
 .szene{display:block;width:100%;height:420px;object-fit:cover;object-position:50% 30%;border-radius:8px;margin-bottom:16px}
 .breit{display:block;width:100%;border-radius:12px;margin-bottom:40px}
-.schluss{background:linear-gradient(#090b14b3,#090b14b3),url(bilder/web/welt.jpg) center/cover}
+.schluss{background:linear-gradient(#090b14b3,#090b14b3),url(welt.jpg) center/cover}
 @media(max-width:760px){.logo{width:130px}.szene{height:260px}}
 .reiter{display:grid;grid-template-columns:repeat(4,1fr)}
 .reiter button{position:relative;aspect-ratio:3/2;border-radius:8px;border:3px solid transparent;background:center 30%/cover;display:flex;align-items:flex-end;padding:10px 12px;font:22px Impact,"Arial Narrow",sans-serif;text-transform:uppercase;text-shadow:0 0 6px #000,0 0 14px #000;text-align:left}
@@ -60,7 +60,7 @@ footer{padding:30px 0;color:var(--grau);font-size:14px}
 <body>
 <header>
   <canvas aria-hidden="true"></canvas>
-  <img class="logo" src="bilder/Capaneo_udo-Kombi-Logo.png" alt="udo powered by Capaneo">
+  <img class="logo" src="Capaneo_udo-Kombi-Logo.png" alt="udo powered by Capaneo">
   <div class="in">
     <h1>100.000 Kunden. <em>Kennst du einen?</em></h1>
     <p class="lead">udo ist für Unternehmen, die zu viele Kunden haben, um jeden zu kennen. Es zeigt dir, wer als Nächstes kauft, wer gerade geht und wo noch keiner ist.</p>
@@ -74,8 +74,8 @@ footer{padding:30px 0;color:var(--grau);font-size:14px}
   <div class="in">
     <h2>Das ist udo.</h2>
     <div class="blicke">
-      <figure><img src="bilder/udo/Capaneo_udo_KI-Agenten.png" alt="udo KI-Agent beantwortet eine Frage mit einer Produkttabelle" loading="lazy"><figcaption>Frag einfach.</figcaption></figure>
-      <figure><img src="bilder/udo/Capaneo_udo_Customer-Insights-e1785837257524.png" alt="udo Customer Insights" loading="lazy"><figcaption>Kenn deine Kunden.</figcaption></figure>
+      <figure><img src="Capaneo_udo_KI-Agenten.png" alt="udo KI-Agent beantwortet eine Frage mit einer Produkttabelle" loading="lazy"><figcaption>Frag einfach.</figcaption></figure>
+      <figure><img src="Capaneo_udo_Customer-Insights-e1785837257524.png" alt="udo Customer Insights" loading="lazy"><figcaption>Kenn deine Kunden.</figcaption></figure>
     </div>
   </div>
 </section>
@@ -125,7 +125,7 @@ footer{padding:30px 0;color:var(--grau);font-size:14px}
 <section>
   <div class="in">
     <h2>Vom Datenberg zur Kampagne</h2>
-    <img class="breit" src="bilder/web/plattform.jpg" alt="udo verbindet Datenquellen mit Kampagnen" loading="lazy">
+    <img class="breit" src="plattform.jpg" alt="udo verbindet Datenquellen mit Kampagnen" loading="lazy">
     <ol class="schritte">
       <li><b>Ordnen</b><br>Quellen zusammenführen, bereinigen, Dubletten auflösen.</li>
       <li><b>Anreichern</b><br>Mit Merkmalen aus dem Capaneo-Datenuniversum.</li>
@@ -169,12 +169,12 @@ const zeige = (name) => {
   const ki = foto.startsWith("ki-"), hinweis = document.querySelector(".ki-hinweis");
   szene.hidden = hinweis.hidden = true;
   szene.onload = () => { szene.hidden = false; hinweis.hidden = !ki; };
-  szene.src = "bilder/web/" + foto + ".jpg";
+  szene.src = "" + foto + ".jpg";
   for (const k of reiter.children) k.setAttribute("aria-pressed", k.dataset.name === name);
 };
 for (const name of Object.keys(branchen)) {
   const k = document.createElement("button"); k.type = "button"; k.textContent = name; k.dataset.name = name; k.onclick = () => zeige(name); reiter.append(k);
-  k.style.backgroundImage = "url(bilder/web/" + fotos[name] + ".jpg)";
+  k.style.backgroundImage = "url(" + fotos[name] + ".jpg)";
   if (fotos[name].startsWith("ki-")) { const m = document.createElement("small"); m.textContent = "KI-generiertes Bild"; k.append(m); }
 }
 zeige("Reise");
