@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>udo – Kenn deine Käufer.</title>
+<style>
+:root{--nacht:#090b14;--flaeche:#121624;--rot:#e01e51;--tuerkis:#00c8a6;--grau:#9aa1b8}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--nacht);color:#fff;font:17px/1.55 "Segoe UI",system-ui,sans-serif}
+h1,h2,.zahl{font-family:Impact,"Anton","Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;line-height:1.02;letter-spacing:.01em}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--tuerkis);outline-offset:3px}
+header{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+header::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--nacht) 15%,#090b1400 75%);pointer-events:none}
+.in{width:min(1100px,100% - 40px);margin:0 auto;position:relative;z-index:1}
+h1{font-size:clamp(52px,10vw,132px);text-shadow:0 0 18px #090b14,0 0 40px #090b14}
+h1 em{font-style:normal;color:var(--rot);display:block}
+.lead{max-width:520px;margin:22px 0 32px;font-size:20px;color:#d5d9e8}
+.knopf{display:inline-block;background:var(--rot);padding:16px 30px;border-radius:4px;font-weight:700;text-decoration:none}
+.leise{margin-left:20px;color:var(--grau)}
+section{padding:90px 0}
+section:nth-of-type(even){background:var(--flaeche)}
+h2{font-size:clamp(36px,5.5vw,68px);margin-bottom:28px}
+.film{display:grid;grid-template-columns:minmax(0,360px) 1fr;gap:56px;align-items:center}
+video{width:100%;border-radius:14px;background:#000;aspect-ratio:9/16}
+.reiter{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
+.reiter button{background:none;border:1px solid #333a52;color:#fff;padding:10px 18px;border-radius:30px;font:inherit;cursor:pointer}
+.reiter button[aria-pressed=true]{background:#fff;color:var(--nacht);border-color:#fff}
+.zuege{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.zuege div{border-top:4px solid var(--rot);background:#181d2f;padding:20px}
+.zuege div:nth-child(2){border-color:var(--tuerkis)}
+.zuege b{display:block;color:var(--grau);font-size:14px;margin-bottom:6px}
+.rechner{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+label{display:block;margin-bottom:18px}
+label span{display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--rot)}
+.zahl{font-size:clamp(48px,8vw,96px);color:var(--tuerkis)}
+.klein{font-size:14px;color:var(--grau);margin-top:14px}
+.schritte{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:24px;counter-reset:s;list-style:none}
+.schritte li::before{counter-increment:s;content:counter(s);font:64px Impact,sans-serif;color:var(--rot);display:block}
+.schluss{text-align:center}
+footer{padding:30px 0;color:var(--grau);font-size:14px}
+@media(max-width:760px){.film,.rechner{grid-template-columns:1fr}header::after{background:#090b14b3}.leise{display:block;margin:16px 0 0}}
+.logo{position:absolute;top:24px;right:24px;width:200px;z-index:1}
+.szene{display:block;width:100%;height:420px;object-fit:cover;object-position:50% 30%;border-radius:8px;margin-bottom:16px}
+.breit{display:block;width:100%;border-radius:12px;margin-bottom:40px}
+.schluss{background:linear-gradient(#090b14b3,#090b14b3),url(bilder/web/welt.jpg) center/cover}
+@media(max-width:760px){.logo{width:130px}.szene{height:260px}}
+.reiter{display:grid;grid-template-columns:repeat(4,1fr)}
+.reiter button{position:relative;aspect-ratio:3/2;border-radius:8px;border:3px solid transparent;background:center 30%/cover;display:flex;align-items:flex-end;padding:10px 12px;font:22px Impact,"Arial Narrow",sans-serif;text-transform:uppercase;text-shadow:0 0 6px #000,0 0 14px #000;text-align:left}
+.reiter button[aria-pressed=true]{border-color:var(--rot);color:#fff;background-color:transparent;background-position:center 30%;background-size:cover}
+.reiter button small{position:absolute;top:6px;right:6px;font:11px "Segoe UI",sans-serif;text-transform:none;background:#000a;padding:1px 6px;text-shadow:none}
+@media(max-width:760px){.reiter{grid-template-columns:repeat(2,1fr)}}
+.blicke{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}.blicke img{width:100%;aspect-ratio:3/2;object-fit:cover;object-position:left top;border-radius:10px;background:#fff}.blicke figcaption{font:26px Impact,"Arial Narrow",sans-serif;text-transform:uppercase;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <canvas aria-hidden="true"></canvas>
+  <img class="logo" src="bilder/Capaneo_udo-Kombi-Logo.png" alt="udo powered by Capaneo">
+  <div class="in">
+    <h1>100.000 Kunden. <em>Kennst du einen?</em></h1>
+    <p class="lead">udo ist für Unternehmen, die zu viele Kunden haben, um jeden zu kennen. Es zeigt dir, wer als Nächstes kauft, wer gerade geht und wo noch keiner ist.</p>
+    <a class="knopf" href="https://calendly.com/capaneo/15m" rel="noopener">15 Minuten buchen</a>
+    <a class="leise" href="#rechner">Erst rechnen ↓</a>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="in">
+    <h2>Das ist udo.</h2>
+    <div class="blicke">
+      <figure><img src="bilder/udo/Capaneo_udo_KI-Agenten.png" alt="udo KI-Agent beantwortet eine Frage mit einer Produkttabelle" loading="lazy"><figcaption>Frag einfach.</figcaption></figure>
+      <figure><img src="bilder/udo/Capaneo_udo_Customer-Insights-e1785837257524.png" alt="udo Customer Insights" loading="lazy"><figcaption>Kenn deine Kunden.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="in film">
+    <video src="udo-reel.mp4?v=23" poster="poster.jpg?v=23" controls playsinline preload="metadata" aria-label="udo Reel, 22 Sekunden"></video>
+    <div>
+      <h2>Dieselbe Mail an alle ist keine Strategie.</h2>
+      <p class="lead">udo führt deine Daten zusammen, reichert sie an und berechnet Kaufwahrscheinlichkeiten, White Spots und das nächste passende Angebot. Daraus wird eine Kampagne, die du freigibst.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="in">
+    <h2>Dein nächster Spielzug</h2>
+    <div class="reiter" role="group" aria-label="Branche wählen"></div>
+    <img class="szene" alt="" hidden>
+    <p class="klein ki-hinweis" style="margin:-8px 0 16px" hidden>KI-generiertes Bild</p>
+    <div class="zuege" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="rechner">
+  <div class="in">
+    <h2>Rechne deinen Uplift</h2>
+    <div class="rechner">
+      <form onsubmit="return false">
+        <label><span>Kunden im Bestand <output></output></span><input type="range" id="kunden" min="10000" max="2000000" step="10000" value="100000"></label>
+        <label><span>Kaufquote heute <output data-e=" %"></output></span><input type="range" id="quote" min="0.1" max="10" step="0.1" value="1.2"></label>
+        <label><span>Angesprochener Anteil mit udo <output data-e=" %"></output></span><input type="range" id="anteil" min="5" max="100" step="5" value="20"></label>
+        <label><span>Quote in dieser Auswahl <output data-e=" %"></output></span><input type="range" id="ziel" min="0.1" max="20" step="0.1" value="4"></label>
+        <label><span>Deckungsbeitrag je Kauf <output data-e=" €"></output></span><input type="range" id="wert" min="5" max="2000" step="5" value="60"></label>
+        <label><span>Kosten je Kontakt <output data-e=" €"></output></span><input type="range" id="kosten" min="0" max="3" step="0.05" value="0.5"></label>
+      </form>
+      <div aria-live="polite">
+        <p>Ergebnisunterschied je Kampagne</p>
+        <p class="zahl" id="uplift"></p>
+        <p id="detail"></p>
+        <p class="klein">Rechenbeispiel mit deinen Annahmen, keine Zusage. Verglichen wird: alle anschreiben gegen nur die Auswahl. Den echten Uplift zeigt erst ein Test mit Kontrollgruppe.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="in">
+    <h2>Vom Datenberg zur Kampagne</h2>
+    <img class="breit" src="bilder/web/plattform.jpg" alt="udo verbindet Datenquellen mit Kampagnen" loading="lazy">
+    <ol class="schritte">
+      <li><b>Ordnen</b><br>Quellen zusammenführen, bereinigen, Dubletten auflösen.</li>
+      <li><b>Anreichern</b><br>Mit Merkmalen aus dem Capaneo-Datenuniversum.</li>
+      <li><b>Erkennen</b><br>Kaufwahrscheinlichkeit, Next Best Offer, Neukundenpotenzial.</li>
+      <li><b>Aktivieren</b><br>E-Mail, Post, Social Media, Display.</li>
+    </ol>
+    <p class="klein">Hosting und Datenhaltung in Deutschland.</p>
+  </div>
+</section>
+
+<section class="schluss">
+  <div class="in">
+    <h2>Kenn deine Käufer.</h2>
+    <p><a class="knopf" href="https://calendly.com/capaneo/15m" rel="noopener">15 Minuten buchen</a></p>
+  </div>
+</section>
+</main>
+<footer><div class="in">Capaneo · <a href="https://capaneo.de/impressum/">Impressum</a> · <a href="https://capaneo.de/datenschutz/">Datenschutz</a> · Entwurf, nicht veröffentlicht</div></footer>
+
+<script>
+// Branchen: [Neukunden, Bestand, Rueckgewinnung]
+const branchen = {
+  "Automotive": ["Haushalte, die deinen besten Käufern ähneln, im Einzugsgebiet ohne Kontakt.", "Wer vor dem Fahrzeugwechsel steht, bekommt das passende Angebot zuerst.", "Werkstattkunden, die seit der letzten Inspektion fehlen."],
+  "B2B-Handel": ["Firmen wie deine A-Kunden, die noch nie bestellt haben.", "Sortimentslücken je Kunde: was Vergleichsbetriebe zusätzlich kaufen.", "Konten mit sinkender Bestellfrequenz, bevor sie weg sind."],
+  "B2C-Handel": ["Das Einstiegsprodukt, mit dem aus Fremden Wiederkäufer werden.", "Zwei von drei im Warenkorb? Zeig das dritte.", "Einmalkäufer, deren zweiter Kauf überfällig ist."],
+  "Fashion": ["Neue Zielgruppen, die deinen treuesten Stilen ähneln.", "Der Look, der zum letzten Kauf fehlt.", "Wer eine Saison ausgesetzt hat, sieht die neue zuerst."],
+  "Sport": ["Fans in der Region, die noch nie in der Halle waren.", "Vom Einzelticket zum Abo, vom Trikot zum Besuch.", "Käufer früherer Derbys, die noch kein Ticket haben."],
+  "Reise": ["Menschen, deren Profil zu deinen Wiederbuchern passt.", "Die nächste Reise passend zur letzten.", "Im Vorjahr gereist, dieses Jahr noch nicht gebucht."],
+  "Verlage": ["Leser mit Abo-Wahrscheinlichkeit statt Streuverlust.", "Vom Digitaltest zum Vollabo, vom Titel zum Zweittitel.", "Kündiger-Signale erkennen und rechtzeitig halten."],
+  "Motorrad": ["Fahrer in der Region, die deine Marke noch nicht kennen.", "Zubehör und Bekleidung passend zur Maschine.", "Wer zum Saisonstart fehlt, bekommt eine Einladung."]
+};
+const fotos = { "B2C-Handel": "handel", "Reise": "reise", "Sport": "sport", "Verlage": "verlage", "Automotive": "ki-automotive", "Motorrad": "ki-motorrad", "Fashion": "ki-fashion", "B2B-Handel": "ki-b2bhandel" };
+const reiter = document.querySelector(".reiter"), zuege = document.querySelector(".zuege");
+const zeige = (name) => {
+  zuege.replaceChildren(...["Neukunden", "Mehr Umsatz im Bestand", "Rückgewinnung"].map((titel, i) => {
+    const d = document.createElement("div"), b = document.createElement("b");
+    b.textContent = titel; d.append(b, branchen[name][i]); return d;
+  }));
+  // ki-*.jpg entstehen mit ki-bilder.mjs; solange sie fehlen, bleibt das Bild ausgeblendet
+  const szene = document.querySelector(".szene"), foto = fotos[name];
+  const ki = foto.startsWith("ki-"), hinweis = document.querySelector(".ki-hinweis");
+  szene.hidden = hinweis.hidden = true;
+  szene.onload = () => { szene.hidden = false; hinweis.hidden = !ki; };
+  szene.src = "bilder/web/" + foto + ".jpg";
+  for (const k of reiter.children) k.setAttribute("aria-pressed", k.dataset.name === name);
+};
+for (const name of Object.keys(branchen)) {
+  const k = document.createElement("button"); k.type = "button"; k.textContent = name; k.dataset.name = name; k.onclick = () => zeige(name); reiter.append(k);
+  k.style.backgroundImage = "url(bilder/web/" + fotos[name] + ".jpg)";
+  if (fotos[name].startsWith("ki-")) { const m = document.createElement("small"); m.textContent = "KI-generiertes Bild"; k.append(m); }
+}
+zeige("Reise");
+
+const zahl = (x, n = 0) => x.toLocaleString("de-DE", { maximumFractionDigits: n });
+function rechne() {
+  const v = {};
+  for (const i of document.querySelectorAll("input[type=range]")) {
+    v[i.id] = +i.value;
+    const o = i.closest("label").querySelector("output"); o.textContent = zahl(+i.value, 2) + (o.dataset.e || "");
+  }
+  const kontakte = v.kunden * v.anteil / 100;
+  const alle = v.kunden * (v.quote / 100 * v.wert - v.kosten), wahl = kontakte * (v.ziel / 100 * v.wert - v.kosten);
+  document.getElementById("uplift").textContent = (wahl >= alle ? "+" : "−") + zahl(Math.abs(wahl - alle)) + " €";
+  const mehrAlsMoeglich = kontakte * v.ziel > v.kunden * v.quote; // Auswahl haette mehr Kaeufer als der ganze Bestand
+  document.getElementById("detail").textContent = `Alle: ${zahl(v.kunden * v.quote / 100)} Käufe, ${zahl(alle)} €. Auswahl: ${zahl(kontakte * v.ziel / 100)} Käufe, ${zahl(wahl)} €.` + (mehrAlsMoeglich ? " Achtung: Diese Annahme liefert mehr Käufe als der gesamte Bestand heute." : "");
+}
+document.querySelector("form").addEventListener("input", rechne); rechne();
+
+// Punktfeld: Maus oder Finger deckt die "Kaufwahrscheinlichen" auf.
+const c = document.querySelector("canvas"), g = c.getContext("2d");
+const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let punkte = [], maus = null;
+function groesse() {
+  c.width = c.clientWidth; c.height = c.clientHeight; punkte = [];
+  for (let y = 10; y < c.height; y += 18) for (let x = 10; x < c.width; x += 18) punkte.push({ x, y, z: Math.random(), p: Math.random() * 6.3 });
+  male(0);
+}
+function male(ms) {
+  const t = ms / 1000;
+  const m = maus || { x: c.width * (0.72 + 0.16 * Math.sin(t * 0.5)), y: c.height * (0.5 + 0.3 * Math.sin(t * 0.8)) };
+  g.clearRect(0, 0, c.width, c.height);
+  for (const p of punkte) {
+    const nah = Math.max(0, 1 - Math.hypot(p.x - m.x, p.y - m.y) / 190), an = nah > 0 && p.z < 0.28;
+    g.fillStyle = an ? (p.z < 0.19 ? "#e01e51" : "#00c8a6") : "#3a4158";
+    g.beginPath(); g.arc(p.x, p.y, an ? 2.5 + 4 * nah : 2 + 0.4 * Math.sin(t * 2 + p.p), 0, 6.3); g.fill();
+  }
+}
+function lauf(ms) { if (scrollY < c.height) male(ms); requestAnimationFrame(lauf); }
+c.parentElement.addEventListener("pointermove", (e) => { const r = c.getBoundingClientRect(); maus = { x: e.clientX - r.left, y: e.clientY - r.top }; if (ruhig) male(0); });
+addEventListener("resize", groesse); groesse(); if (!ruhig) requestAnimationFrame(lauf);
+</script>
+</body>
+</html>
